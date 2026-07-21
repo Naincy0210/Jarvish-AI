@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-surface-light text-slate-900 font-sans;
+  }
+
+  .dark body,
+  .dark {
+    @apply bg-surface-dark text-slate-100;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5
+      text-sm font-semibold text-white shadow-soft transition
+      hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200
+      bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition
+      hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200
+      dark:hover:bg-slate-800;
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft
+      dark:border-slate-800 dark:bg-slate-900/80;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm
+      text-slate-900 outline-none transition placeholder:text-slate-400
+      focus:border-brand-500 focus:ring-2 focus:ring-brand-200
+      dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100
+      dark:focus:ring-brand-900;
+  }
+}
