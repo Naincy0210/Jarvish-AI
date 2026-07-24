@@ -1,5 +1,11 @@
 """Pydantic schemas for request/response validation."""
 
+from app.schemas.attendance import (
+    AttendanceCheckInRequest,
+    AttendanceItem,
+    AttendanceListResponse,
+    AttendanceSummaryResponse,
+)
 from app.schemas.auth import LoginRequest, MessageResponse, RegisterRequest, TokenResponse
 from app.schemas.chat import ChatHistoryResponse, ChatMessageItem, ChatRequest, ChatResponse
 from app.schemas.emotion import EmotionRequest, EmotionResponse
@@ -31,4 +37,8 @@ __all__ = [
     "KnowledgeListResponse",
     "KnowledgeSearchRequest",
     "KnowledgeSearchResponse",
+    "AttendanceCheckInRequest",
+    "AttendanceItem",
+    "AttendanceListResponse",
+    "AttendanceSummaryResponse",
 ]

@@ -25,12 +25,10 @@ async def face_recognition(
     file: Annotated[UploadFile, File(description="JPEG/PNG face image")],
     enroll: Annotated[bool, Form()] = False,
     replace_existing: Annotated[bool, Form()] = True,
-    mark_attendance: Annotated[bool, Form()] = False,
 ) -> FaceRecognitionResponse:
     """
     - **enroll=false** (default): match uploaded face against enrolled reference.
     - **enroll=true**: save uploaded face as the user's reference image.
-    - **mark_attendance=true**: on successful match, check in attendance for today.
     """
     return await FaceService.recognize(
         db,
@@ -38,5 +36,4 @@ async def face_recognition(
         file,
         enroll=enroll,
         replace_existing=replace_existing,
-        mark_attendance=mark_attendance,
     )

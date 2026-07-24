@@ -25,10 +25,9 @@ class EmotionService:
         file: UploadFile,
         session_id: Optional[uuid.UUID] = None,
         source: str = "webcam",
-        include_preview: bool = False,
     ) -> EmotionResponse:
         image_bytes = await EmotionService._read_image(file)
-        analysis = analyze_emotion(image_bytes, include_preview=include_preview)
+        analysis = analyze_emotion(image_bytes)
 
         image_path = None
         if analysis["face_detected"]:
@@ -64,9 +63,6 @@ class EmotionService:
             raw_scores=log.raw_scores,
             face_detected=analysis["face_detected"],
             detected_at=log.detected_at,
-            bbox=analysis.get("bbox"),
-            method=analysis.get("method"),
-            annotated_image_base64=analysis.get("annotated_image_base64"),
         )
 
     @staticmethod

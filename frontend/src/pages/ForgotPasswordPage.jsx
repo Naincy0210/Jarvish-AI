@@ -1,130 +1,42 @@
-import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { Link } from "react-router-dom";
 import { AuthLayout } from "./LoginPage";
-import { registerUser } from "../services/auth";
 
-export default function RegisterPage() {
-  const navigate = useNavigate();
-
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const handleRegister = async (e) => {
-    e.preventDefault();
-
-    if (password !== confirmPassword) {
-      alert("Passwords do not match");
-      return;
-    }
-
-    try {
-      await registerUser({
-        full_name: fullName,
-        email,
-        password,
-      });
-
-      alert("Registration Successful!");
-
-      navigate("/login");
-    } catch (err) {
-      alert(
-        err.response?.data?.detail ||
-          "Registration Failed"
-      );
-    }
-  };
-
+/**
+ * Forgot password shell — email reset flow wired in Module 6.
+ */
+export default function ForgotPasswordPage() {
   return (
     <AuthLayout
-      title="Create your account"
-      subtitle="Join Jarvish AI and start learning smarter."
+      title="Reset password"
+      subtitle="Enter your email and we'll send a reset link."
     >
       <form
         className="space-y-4"
-        onSubmit={handleRegister}
+        onSubmit={(e) => {
+          e.preventDefault();
+        }}
       >
         <div>
-          <label className="mb-1.5 block text-sm font-medium">
-            Full Name
-          </label>
-
-          <input
-            className="input-field"
-            value={fullName}
-            onChange={(e) =>
-              setFullName(e.target.value)
-            }
-            required
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-sm font-medium">
+          <label className="mb-1.5 block text-sm font-medium" htmlFor="email">
             Email
           </label>
-
           <input
+            id="email"
             type="email"
-            className="input-field"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
+            autoComplete="email"
             required
+            className="input-field"
+            placeholder="you@school.edu"
           />
         </div>
-
-        <div>
-          <label className="mb-1.5 block text-sm font-medium">
-            Password
-          </label>
-
-          <input
-            type="password"
-            className="input-field"
-            value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
-            required
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-sm font-medium">
-            Confirm Password
-          </label>
-
-          <input
-            type="password"
-            className="input-field"
-            value={confirmPassword}
-            onChange={(e) =>
-              setConfirmPassword(e.target.value)
-            }
-            required
-          />
-        </div>
-
-        <button
-          className="btn-primary w-full"
-          type="submit"
-        >
-          Create Account
+        <button type="submit" className="btn-primary w-full">
+          Send reset link
         </button>
       </form>
-
-      <p className="mt-6 text-center text-sm">
-        Already have an account?
-
-        <Link
-          to="/login"
-          className="font-semibold text-brand-600 ml-2"
-        >
-          Sign In
+      <p className="mt-6 text-center text-sm text-slate-500">
+        Remembered it?{" "}
+        <Link to="/login" className="font-semibold text-brand-600">
+          Back to sign in
         </Link>
       </p>
     </AuthLayout>

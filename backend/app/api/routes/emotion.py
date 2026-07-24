@@ -26,7 +26,6 @@ async def detect_emotion(
     file: Annotated[UploadFile, File(description="JPEG/PNG image frame")],
     session_id: Annotated[Optional[uuid.UUID], Form()] = None,
     source: Annotated[str, Form()] = "webcam",
-    include_preview: Annotated[bool, Form()] = False,
 ) -> EmotionResponse:
     return await EmotionService.detect_from_upload(
         db,
@@ -34,5 +33,4 @@ async def detect_emotion(
         file,
         session_id=session_id,
         source=source,
-        include_preview=include_preview,
     )

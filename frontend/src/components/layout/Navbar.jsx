@@ -1,12 +1,25 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
+import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 
 /**
  * Top navigation bar for authenticated screens.
  */
 export default function Navbar() {
-  const { isAuthenticated, logout } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    try {
+      await logout();
+      toast.success("Signed out");
+      navigate("/login", { replace: true });
+    } catch {
+      toast.error("Could not sign out cleanly");
+      navigate("/login", { replace: true });
+    }
+  }
 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90 md:px-6">
@@ -18,35 +31,30 @@ export default function Navbar() {
         >
           <Menu size={20} />
         </button>
-
         <h1 className="font-display text-base font-semibold md:text-lg">
           Workspace
         </h1>
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="hidden text-xs text-slate-500 sm:inline">
-          Module 1 — Foundation ready
-        </span>
-
-        {isAuthenticated ? (
+        {isAuthenticated && user ? (
           <>
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-              Welcome, User
+            <span className="hidden max-w-[12rem] truncate text-xs text-slate-500 sm:inline">
+              {user.full_name || user.email}
             </span>
-
+            <Link to="/profile" className="btn-secondary !px-3 !py-1.5 text-xs">
+              Profile
+            </Link>
             <button
-              onClick={logout}
+              type="button"
+              onClick={handleLogout}
               className="btn-secondary !px-3 !py-1.5 text-xs"
             >
-              Logout
+              Sign out
             </button>
           </>
         ) : (
-          <Link
-            to="/login"
-            className="btn-secondary !px-3 !py-1.5 text-xs"
-          >
+          <Link to="/login" className="btn-secondary !px-3 !py-1.5 text-xs">
             Sign in
           </Link>
         )}

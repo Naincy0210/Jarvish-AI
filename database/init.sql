@@ -1,22 +1,14 @@
--- =====================================================
--- Jarvish AI Database Bootstrap
--- Executed on first PostgreSQL container startup
--- Initializes required extensions and database settings
--- =====================================================
+# Jarvish AI — Database bootstrap
+# Executed on first PostgreSQL container start via docker-entrypoint-initdb.d
+# Full ORM models are defined in Module 2 (backend/app/models).
 
--- Enable UUID generation
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
--- Enable cryptographic functions
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- Set default timezone
-SET TIME ZONE 'UTC';
+-- Schema created by SQLAlchemy at application startup.
+-- This file ensures extensions and a useful default timezone.
 
--- Add database description
-COMMENT ON DATABASE jarvish_ai IS 'Jarvish AI Educational Assistant Database';
+SET timezone = 'UTC';
 
--- =====================================================
--- Future tables will be created by SQLAlchemy (Module 2)
--- This file is only for initial database configuration.
--- =====================================================
+-- Helpful comment for operators
+COMMENT ON DATABASE jarvish_ai IS 'Jarvish AI educational assistant database';

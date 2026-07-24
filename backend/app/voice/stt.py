@@ -1,52 +1,63 @@
-"""
-Speech-to-text using OpenAI Whisper.
-
-Tries local whisper package first, then OpenAI Whisper API if configured.
-"""
+"""Speech-to-text via OpenAI Whisper API or local openai-whisper."""
 
 from __future__ import annotations
 
 import logging
 import tempfile
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
+
+from fastapi import HTTPException, status
 
 from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
-_whisper_model = None
+_local_model = None
 
 
-def _load_local_whisper():
-    global _whisper_model
-    if _whisper_model is not None:
-        return _whisper_model
+def _has_openai_credentials() -> bool:
+    return bool(
+        settings.openai_api_key and not settings.openai_api_key.startswith("sk-your")
+    )
+
+
+def _transcribe_openai_api(audio_path: Path) -> str:
+    from openai import OpenAI
+
+    client = OpenAI(api_key=settings.openai_api_key)
+    with audio_path.open("rb") as audio_file:
+        result = client.audio.transcriptions.create(
+            model="whisper-1",
+            file=audio_file,
+        )
+    return (result.text or "").strip()
+
+
+def _transcribe_local(audio_path: Path) -> str:
+    global _local_model
     import whisper
 
-    _whisper_model = whisper.load_model(settings.whisper_model)
-    return _whisper_model
+    if _local_model is None:
+        logger.info("Loading local Whisper model: %s", settings.whisper_model)
+        _local_model = whisper.load_model(settings.whisper_model)
+
+    result = _local_model.transcribe(str(audio_path))
+    return (result.get("text") or "").strip()
 
 
-def _has_openai_key() -> bool:
-    key = settings.openai_api_key or ""
-    return bool(key) and not key.startswith("sk-your")
-
-
-def transcribe_audio(
-    audio_bytes: bytes,
-    *,
-    filename: str = "audio.webm",
-    language: Optional[str] = None,
-) -> dict[str, Any]:
+def transcribe_audio_bytes(audio_bytes: bytes, filename: str = "audio.webm") -> str:
     """
-    Convert speech audio to text.
+    Transcribe audio bytes to text.
 
-    Returns: { text, language, engine, duration_estimate }
+    Prefer OpenAI Whisper API when configured; fall back to local Whisper.
     """
     if not audio_bytes:
-        raise ValueError("Empty audio payload")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Empty audio upload",
+        )
 
     suffix = Path(filename).suffix or ".webm"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
@@ -54,55 +65,22 @@ def transcribe_audio(
         tmp_path = Path(tmp.name)
 
     try:
-        # Prefer OpenAI API when available (lighter on local CPU)
-        if _has_openai_key():
+        if _has_openai_credentials():
             try:
-                return _transcribe_openai_api(tmp_path, language=language)
+                return _transcribe_openai_api(tmp_path)
             except Exception as exc:
                 logger.warning("OpenAI Whisper API failed, trying local: %s", exc)
 
         try:
-            return _transcribe_local(tmp_path, language=language)
+            return _transcribe_local(tmp_path)
         except Exception as exc:
-            logger.warning("Local Whisper failed: %s", exc)
-            raise RuntimeError(
-                "Speech-to-text unavailable. Install openai-whisper / ffmpeg "
-                "or configure OPENAI_API_KEY for Whisper API."
+            logger.exception("Local Whisper failed")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=(
+                    "Speech-to-text unavailable. Configure OPENAI_API_KEY "
+                    f"or install openai-whisper. ({exc})"
+                ),
             ) from exc
     finally:
         tmp_path.unlink(missing_ok=True)
-
-
-def _transcribe_openai_api(path: Path, language: Optional[str] = None) -> dict[str, Any]:
-    from openai import OpenAI
-
-    client = OpenAI(api_key=settings.openai_api_key)
-    with path.open("rb") as audio_file:
-        kwargs: dict[str, Any] = {"model": "whisper-1", "file": audio_file}
-        if language:
-            kwargs["language"] = language
-        result = client.audio.transcriptions.create(**kwargs)
-
-    text = getattr(result, "text", None) or str(result)
-    return {
-        "text": text.strip(),
-        "language": language or settings.tts_language,
-        "engine": "openai-whisper-api",
-        "duration_estimate": None,
-    }
-
-
-def _transcribe_local(path: Path, language: Optional[str] = None) -> dict[str, Any]:
-    model = _load_local_whisper()
-    options: dict[str, Any] = {"fp16": False}
-    if language:
-        options["language"] = language
-
-    result = model.transcribe(str(path), **options)
-    text = (result.get("text") or "").strip()
-    return {
-        "text": text,
-        "language": result.get("language") or language or settings.tts_language,
-        "engine": f"whisper-local:{settings.whisper_model}",
-        "duration_estimate": None,
-    }

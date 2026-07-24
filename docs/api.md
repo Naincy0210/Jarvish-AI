@@ -328,35 +328,4 @@ See [ai-knowledge.md](ai-knowledge.md) for architecture details.
 
 ---
 
-## Voice (Module 5)
-
-### `POST /voice/stt`
-Speech → text (Whisper). Multipart `file` + optional `language`.
-
-### `POST /voice/tts`
-JSON `{ "text": "..." }` → base64 MP3 via Google TTS.
-
-### `POST /voice/tts/raw`
-Same input, returns raw `audio/mpeg`.
-
-### `POST /voice/chat`
-Full loop: audio → STT → LangGraph chat → TTS. Returns transcript, reply, and optional `audio_base64`.
-
----
-
-## Vision extras (Module 5)
-
-### `POST /face-detect`
-OpenCV face boxes + annotated preview.
-
-### `GET /emotions/labels`
-Supported emotions: happy, neutral, sad, angry, surprised.
-
-### `GET /attendance` / `POST /attendance/check-in`
-Attendance history and manual check-in. Face match can also check in via `mark_attendance=true` on `/face-recognition`.
-
-See [vision-voice.md](vision-voice.md).
-
----
-
-*Frontend wiring arrives in Module 6.*
+*Voice and advanced CV endpoints are expanded in Module 5.*

@@ -43,7 +43,7 @@ numpy==1.26.4
 Pillow==11.0.0
 
 # Voice
-# openai-whisper==20240930
+openai-whisper==20240930
 gTTS==2.5.4
 pydub==0.25.1
 

@@ -16,12 +16,6 @@ class EmotionResponse(BaseModel):
     raw_scores: Optional[dict[str, Any]] = None
     face_detected: bool
     detected_at: datetime
-    bbox: Optional[dict[str, int]] = None
-    method: Optional[str] = None
-    annotated_image_base64: Optional[str] = None
-    method: Optional[str] = None
-    bbox: Optional[dict[str, int]] = None
-    annotated_image_base64: Optional[str] = None
 
 
 class EmotionRequest(BaseModel):

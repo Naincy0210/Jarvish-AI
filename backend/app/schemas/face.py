@@ -1,7 +1,7 @@
 """Face recognition API schemas."""
 
 import uuid
-from typing import Any, Optional
+from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -15,8 +15,6 @@ class FaceRecognitionResponse(BaseModel):
     enrolled: bool = False
     image_path: Optional[str] = None
     message: str
-    annotated_image_base64: Optional[str] = None
-    attendance: Optional[dict[str, Any]] = None
 
 
 class FaceEnrollRequest(BaseModel):
