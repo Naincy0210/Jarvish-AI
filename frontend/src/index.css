@@ -2,50 +2,79 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-}
-
-.dark {
-  color-scheme: dark;
-}
+:root { color-scheme: dark; }
+.dark { color-scheme: dark; }
 
 @layer base {
-  body {
-    @apply bg-surface-light text-slate-900 font-sans;
-  }
-
-  .dark body,
-  .dark {
-    @apply bg-surface-dark text-slate-100;
-  }
+  body { @apply bg-jarvis-bg text-jarvis-text font-sans; }
 }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.15); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.3); }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5
-      text-sm font-semibold text-white shadow-soft transition
-      hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2
-      disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-jarvis-cyan/90 px-4 py-2.5
+      text-sm font-semibold text-jarvis-bg shadow-glow-sm transition
+      hover:bg-jarvis-cyan hover:shadow-glow focus:outline-none focus:ring-2 focus:ring-jarvis-cyan/50
+      disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none;
   }
-
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200
-      bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition
-      hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200
-      dark:hover:bg-slate-800;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-jarvis-border
+      bg-jarvis-panel/60 px-4 py-2.5 text-sm font-semibold text-jarvis-text transition
+      hover:border-jarvis-cyan/40 hover:bg-jarvis-panel hover:text-jarvis-cyan
+      disabled:cursor-not-allowed disabled:opacity-40;
   }
-
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm
+      font-medium text-jarvis-text-dim transition hover:bg-jarvis-panel/60 hover:text-jarvis-cyan;
+  }
   .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft
-      dark:border-slate-800 dark:bg-slate-900/80;
+    @apply rounded-2xl border border-jarvis-border bg-jarvis-surface/80 backdrop-blur-xl;
   }
-
+  .panel {
+    @apply rounded-xl border border-jarvis-border bg-jarvis-panel/50 backdrop-blur-md;
+  }
   .input-field {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm
-      text-slate-900 outline-none transition placeholder:text-slate-400
-      focus:border-brand-500 focus:ring-2 focus:ring-brand-200
-      dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100
-      dark:focus:ring-brand-900;
+    @apply w-full rounded-xl border border-jarvis-border bg-jarvis-surface/60 px-3.5 py-2.5 text-sm
+      text-jarvis-text outline-none transition placeholder:text-jarvis-muted
+      focus:border-jarvis-cyan/50 focus:ring-2 focus:ring-jarvis-cyan/20;
+  }
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-jarvis-border
+      bg-jarvis-panel/40 px-3.5 py-2 text-xs font-medium text-jarvis-text-dim
+      transition hover:border-jarvis-cyan/40 hover:bg-jarvis-panel/60 hover:text-jarvis-cyan;
+  }
+  .glass {
+    @apply border border-jarvis-border/60 bg-jarvis-surface/40 backdrop-blur-2xl;
+  }
+  .hud-text {
+    @apply font-mono text-[10px] uppercase tracking-[0.2em] text-jarvis-muted;
+  }
+  .hud-cyan {
+    @apply font-mono text-[10px] uppercase tracking-[0.2em] text-jarvis-cyan/70;
   }
 }
+
+.markdown-body { @apply text-sm leading-relaxed text-jarvis-text; }
+.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 { @apply font-display font-semibold text-white mt-4 mb-2; }
+.markdown-body h1 { @apply text-lg; }
+.markdown-body h2 { @apply text-base; }
+.markdown-body h3 { @apply text-sm; }
+.markdown-body p { @apply my-2; }
+.markdown-body ul { @apply list-disc space-y-1 pl-5 my-2; }
+.markdown-body ol { @apply list-decimal space-y-1 pl-5 my-2; }
+.markdown-body li { @apply text-jarvis-text; }
+.markdown-body strong { @apply font-semibold text-white; }
+.markdown-body em { @apply italic; }
+.markdown-body a { @apply text-jarvis-cyan underline underline-offset-2 hover:text-jarvis-cyan/80; }
+.markdown-body code { @apply rounded bg-jarvis-panel px-1.5 py-0.5 font-mono text-xs text-jarvis-cyan; }
+.markdown-body pre { @apply my-3 overflow-x-auto rounded-xl border border-jarvis-border bg-jarvis-bg/80 p-4; }
+.markdown-body pre code { @apply bg-transparent p-0 text-jarvis-text; }
+.markdown-body blockquote { @apply border-l-2 border-jarvis-cyan/40 pl-4 italic text-jarvis-text-dim my-3; }
+.markdown-body table { @apply w-full border-collapse my-3 text-xs; }
+.markdown-body th, .markdown-body td { @apply border border-jarvis-border px-3 py-1.5 text-left; }
+.markdown-body th { @apply bg-jarvis-panel font-semibold text-white; }
+.markdown-body hr { @apply border-jarvis-border my-4; }
