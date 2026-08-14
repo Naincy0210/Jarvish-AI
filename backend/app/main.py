@@ -1,111 +1,88 @@
-"""
-Jarvish AI — FastAPI application entry point.
-
-Module 1 provides health/root endpoints and middleware.
-Auth, chat, vision, and voice routes are registered in later modules.
-"""
-
-from contextlib import asynccontextmanager
-from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 
-from app.core.config import get_settings
-from app.core.database import check_database_connection, init_db
-from app.api.router import api_router
-
-settings = get_settings()
+from app.core.database import engine, Base
+from app.auth.router import router as auth_router
+from app.api.router import router as api_router
 
 
-def ensure_runtime_directories() -> None:
-    """Create upload and data directories if they do not exist."""
-    directories = [
-        Path(settings.upload_dir),
-        Path(settings.upload_dir) / "pdfs",
-        Path(settings.upload_dir) / "faces",
-        Path(settings.chroma_persist_directory),
-        Path(settings.face_db_path),
-    ]
-    for directory in directories:
-        directory.mkdir(parents=True, exist_ok=True)
+# ============================================================
+# Database
+# ============================================================
+
+Base.metadata.create_all(bind=engine)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Startup / shutdown lifecycle hooks."""
-    ensure_runtime_directories()
-    # Ensure tables exist (Alembic migrations are preferred in production)
-    try:
-        if check_database_connection():
-            init_db()
-    except Exception:
-        pass  # Health endpoint will report degraded DB until Postgres is ready
-    yield
-
+# ============================================================
+# FastAPI Application
+# ============================================================
 
 app = FastAPI(
-    title=settings.app_name,
+    title="Jarvish AI",
     description=(
-        "AI-powered educational assistant with chat, RAG knowledge base, "
-        "emotion detection, face recognition, and voice interaction."
+        "Human-like AI Personal Assistant with "
+        "Avatar, Chat, Voice and Vision capabilities."
     ),
-    version="0.1.0",
-    lifespan=lifespan,
-    docs_url="/docs",
-    redoc_url="/redoc",
+    version="1.0.0",
 )
+
+
+# ============================================================
+# CORS
+# ============================================================
+
+# Frontend development URLs
+ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:5175",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
+    "http://127.0.0.1:5175",
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+# ============================================================
+# Routers
+# ============================================================
+
+app.include_router(auth_router)
 app.include_router(api_router)
 
 
-@app.get("/", tags=["Root"])
-async def root() -> dict:
-    """Welcome endpoint."""
+# ============================================================
+# Health Check
+# ============================================================
+
+@app.get("/health")
+def health_check():
     return {
-        "name": settings.app_name,
-        "version": "0.1.0",
-        "status": "online",
-        "docs": "/docs",
-        "message": "Welcome to Jarvish AI — your intelligent educational assistant.",
+        "status": "ok",
+        "app": "Jarvish AI",
+        "env": "development",
     }
 
 
-@app.get("/health", tags=["Health"])
-async def health_check() -> JSONResponse:
-    """
-    Liveness / readiness probe.
-    Reports database connectivity without failing the whole service
-    (useful during early bootstrap before Postgres is ready).
-    """
-    db_ok = check_database_connection()
-    llm_info = {"provider": settings.llm_provider}
-    try:
-        from app.ai.llm import provider_status
+# ============================================================
+# Run directly
+# ============================================================
 
-        llm_info = provider_status()
-    except Exception:
-        pass
+if __name__ == "__main__":
+    import uvicorn
 
-    payload = {
-        "status": "healthy" if db_ok else "degraded",
-        "app": settings.app_name,
-        "environment": settings.app_env,
-        "database": "connected" if db_ok else "unavailable",
-        "llm": llm_info,
-        "knowledge": {
-            "collection": settings.chroma_collection_name,
-            "persist_directory": settings.chroma_persist_directory,
-        },
-    }
-    status_code = 200 if db_ok else 503
-    return JSONResponse(content=payload, status_code=status_code)
+    uvicorn.run(
+        "app.main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+    )
