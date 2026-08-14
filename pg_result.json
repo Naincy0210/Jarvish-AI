@@ -1,0 +1,9 @@
+{
+  "database_url": "postgresql+psycopg2://jarvish:jarvish_secure_password@localhost:5432/jarvish_ai",
+  "postgres_host": "localhost",
+  "postgres_port": 5432,
+  "postgres_user": "jarvish",
+  "postgres_db": "jarvish_ai",
+  "tcp_5432": "OPEN",
+  "postgres_connect": "FAILED: OperationalError: connection to server at \"localhost\" (::1), port 5432 failed: FATAL:  password authentication failed for user \"jarvish\"\n"
+}

@@ -1,0 +1,26 @@
+LLM_PROVIDER = 'google'
+GEMINI_API_KEY present = True, prefix = 'AQ.Ab8'
+GEMINI_MODEL = 'gemini-2.0-flash-lite'
+OPENAI_TEMPERATURE = 0.7, OPENAI_MAX_TOKENS = 2048
+_has_gemini_credentials() = True
+model type = ChatGoogleGenerativeAI
+model.model = 'models/gemini-2.0-flash-lite'
+model.google_api_key = 'AQ.Ab8'... (len=53)
+model.max_retries = 6
+model.timeout = None
+model.max_output_tokens = 2048
+llm.py:22:     if provider == "google":
+llm.py:23:         if not _has_gemini_credentials():
+llm.py:24:             raise LLMUnavailableError(
+llm.py:25:                 "GEMINI_API_KEY is not configured. Set it in .env or switch LLM_PROVIDER."
+llm.py:26:             )
+llm.py:27:         from langchain_google_genai import ChatGoogleGenerativeAI
+llm.py:28: 
+ChatGoogleGenerativeAI(api_key=...) FAILED: 1 validation error for ChatGoogleGenerativeAI
+model
+  Field required [type=missing, input_value={'api_key': 'AIzaTEST123'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.10/v/missing
+ChatGoogleGenerativeAI(google_api_key=...) FAILED: 1 validation error for ChatGoogleGenerativeAI
+model
+  Field required [type=missing, input_value={'google_api_key': 'AIzaTEST456'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.10/v/missing

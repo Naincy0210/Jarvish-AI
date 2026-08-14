@@ -1,0 +1,6 @@
+gemini-2.0-flash-lite: HTTP 429 -> You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usa
+gemini-2.0-flash-lite-001: HTTP 429 -> You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usa
+gemini-2.0-flash-001: HTTP 429 -> You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usa
+gemini-flash-lite-latest: HTTP 403 -> Your project has been denied access. Please contact support.
+gemini-flash-latest: HTTP 403 -> Your project has been denied access. Please contact support.
+gemini-2.5-flash-lite: HTTP 403 -> Your project has been denied access. Please contact support.
