@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.database import engine, Base
 from app.auth.router import router as auth_router
-from app.api.router import router as api_router
+from app.api.router import api_router
 
 
 # ============================================================
