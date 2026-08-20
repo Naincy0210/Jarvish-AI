@@ -33,6 +33,7 @@ app = FastAPI(
 
 # Frontend development URLs
 ALLOWED_ORIGINS = [
+    # Local development
     "http://localhost:3000",
     "http://localhost:5173",
     "http://localhost:5174",
@@ -41,6 +42,9 @@ ALLOWED_ORIGINS = [
     "http://127.0.0.1:5173",
     "http://127.0.0.1:5174",
     "http://127.0.0.1:5175",
+
+    # Vercel production
+    "https://jarvish-ji207ihpg-naincys-projects-51f36758.vercel.app",
 ]
 
 app.add_middleware(
@@ -49,6 +53,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+
 )
 
 
