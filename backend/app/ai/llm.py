@@ -23,6 +23,10 @@ def _has_openai_credentials() -> bool:
     return bool(settings.openai_api_key and not settings.openai_api_key.startswith("sk-your"))
 
 
+def _has_gemini_credentials() -> bool:
+    return bool(settings.gemini_api_key and not settings.gemini_api_key.startswith("AIza-your"))
+
+
 def get_chat_model():
     """
     Return a LangChain chat model for the configured provider.
@@ -67,6 +71,20 @@ def get_chat_model():
             temperature=settings.openai_temperature,
         )
 
+    if provider in ("google", "gemini"):
+        if not _has_gemini_credentials():
+            raise LLMUnavailableError(
+                "GEMINI_API_KEY is not configured. Set it in .env or switch LLM_PROVIDER."
+            )
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            google_api_key=settings.gemini_api_key,
+            model=settings.gemini_model,
+            temperature=settings.openai_temperature,
+            max_output_tokens=settings.openai_max_tokens,
+        )
+
     raise LLMUnavailableError(f"Unsupported LLM_PROVIDER: {provider}")
 
 
@@ -109,6 +127,37 @@ def get_embeddings():
     raise LLMUnavailableError(f"No embeddings backend for LLM_PROVIDER={provider}")
 
 
+def _extract_content_text(content: Any) -> str:
+    """
+    Safely extract plain text from LangChain message content, which can be
+    a plain string, a list of text blocks/dicts, or other structured objects.
+    """
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        text_chunks = []
+        for item in content:
+            if isinstance(item, str):
+                text_chunks.append(item)
+            elif isinstance(item, dict):
+                # Check common keys like 'text', 'content'
+                val = item.get("text") or item.get("content")
+                if isinstance(val, str):
+                    text_chunks.append(val)
+            elif hasattr(item, "text"):
+                val = getattr(item, "text")
+                if isinstance(val, str):
+                    text_chunks.append(val)
+            elif hasattr(item, "content"):
+                val = getattr(item, "content")
+                if isinstance(val, str):
+                    text_chunks.append(val)
+        return " ".join(chunk.strip() for chunk in text_chunks if chunk.strip()).strip()
+    if hasattr(content, "text") and isinstance(content.text, str):
+        return content.text.strip()
+    if hasattr(content, "content"):
+        return _extract_content_text(content.content)
+    return str(content).strip()
 def invoke_llm(system_prompt: str, user_prompt: str) -> dict[str, Any]:
     """
     Invoke the chat model and return {content, model, tokens_estimate}.
@@ -124,7 +173,8 @@ def invoke_llm(system_prompt: str, user_prompt: str) -> dict[str, Any]:
                 HumanMessage(content=user_prompt),
             ]
         )
-        content = response.content if isinstance(response.content, str) else str(response.content)
+        content_raw = getattr(response, "content", response)
+        content = _extract_content_text(content_raw)
         model_name = getattr(model, "model_name", None) or getattr(model, "model", None) or settings.openai_model
         usage = getattr(response, "usage_metadata", None) or {}
         tokens = usage.get("total_tokens") if isinstance(usage, dict) else None

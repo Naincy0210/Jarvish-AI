@@ -15,7 +15,7 @@ from app.services.auth_service import AuthService
 
 router = APIRouter(tags=["Auth"])
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 @router.post(

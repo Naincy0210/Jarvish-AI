@@ -17,7 +17,7 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   // Read token directly to avoid circular import with auth.js
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("jarvish_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

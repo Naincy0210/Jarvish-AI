@@ -9,11 +9,12 @@ export async function registerUser(userData) {
 
 /** Login via POST /api/auth/login and persist JWT in localStorage */
 export async function loginUser(email, password) {
-  const response = await api.post("/api/auth/login", {
-    email,
-    password,
-  }, {
-    headers: { "Content-Type": "application/json" }
+  const params = new URLSearchParams();
+  params.append("username", email);
+  params.append("password", password);
+
+  const response = await api.post("/api/auth/login", params, {
+    headers: { "Content-Type": "application/x-www-form-urlencoded" }
   });
 
   localStorage.setItem("jarvish_token", response.data.access_token);
@@ -38,15 +39,7 @@ export async function resetPassword(token, password) {
 
 /** Revoke JWT on the server (best-effort) and clear local token */
 export async function logoutUser() {
-  try {
-    if (localStorage.getItem("jarvish_token")) {
-      await api.post("/api/auth/logout");
-    }
-  } catch {
-    // Still clear local session even if revoke fails (expired token, etc.)
-  } finally {
-    localStorage.removeItem("jarvish_token");
-  }
+  localStorage.removeItem("jarvish_token");
 }
 
 /** Read stored JWT */
@@ -56,6 +49,7 @@ export function getToken() {
 
 /** Fetch current user profile via GET /api/auth/profile or /me */
 export async function fetchProfile() {
-  const response = await api.get("/api/auth/profile");
+  const response = await api.get("/api/auth/me");
   return response.data;
 }
+

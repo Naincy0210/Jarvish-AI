@@ -13,7 +13,7 @@ from app.core.security import decode_access_token
 from app.core.token_store import token_revocation_store
 from app.models.user import User
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 def get_current_user(

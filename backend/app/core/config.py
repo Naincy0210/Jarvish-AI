@@ -61,12 +61,15 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
 
     # LLM
-    llm_provider: str = "openai"  # openai | azure | ollama
+    llm_provider: str = "openai"  # openai | azure | ollama | gemini | google
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     openai_embedding_model: str = "text-embedding-3-small"
     openai_temperature: float = 0.7
     openai_max_tokens: int = 2048
+
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-pro"
 
     azure_openai_api_key: str = ""
     azure_openai_endpoint: str = ""
