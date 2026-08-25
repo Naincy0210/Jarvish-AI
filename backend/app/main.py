@@ -46,6 +46,7 @@ ALLOWED_ORIGINS = [
     # Vercel production
     "https://jarvish-ai-jet.vercel.app",
     "https://jarvish-ji207ihpg-naincys-projects-51f36758.vercel.app",
+    "https://jarvish-mkh2cr9s6-naincys-projects-51f36758.vercel.app",
 ]
 
 app.add_middleware(
