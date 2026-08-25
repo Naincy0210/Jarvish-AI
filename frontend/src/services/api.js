@@ -1,7 +1,10 @@
 import axios from "axios";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || "http://localhost:8000";
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
+  (import.meta.env.PROD
+    ? "https://jarvish-ai-1.onrender.com"
+    : "http://localhost:8000");
 
 /**
  * Shared Axios instance for Jarvish AI API calls.

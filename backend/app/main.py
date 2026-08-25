@@ -44,6 +44,7 @@ ALLOWED_ORIGINS = [
     "http://127.0.0.1:5175",
 
     # Vercel production
+    "https://jarvish-ai-jet.vercel.app",
     "https://jarvish-ji207ihpg-naincys-projects-51f36758.vercel.app",
 ]
 
