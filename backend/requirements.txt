@@ -26,6 +26,7 @@ bcrypt==4.2.1
 # AI / LLM
 langchain==0.3.14
 langchain-openai==0.2.14
+langchain-google-genai==2.0.8
 langchain-community==0.3.14
 langgraph==0.2.60
 openai==1.58.1
