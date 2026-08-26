@@ -69,7 +69,7 @@ class Settings(BaseSettings):
     openai_max_tokens: int = 2048
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-pro"
+    gemini_model: str = "gemini-2.0-flash-lite"
 
     azure_openai_api_key: str = ""
     azure_openai_endpoint: str = ""

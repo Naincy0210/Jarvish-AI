@@ -14,7 +14,7 @@ if settings.gemini_api_key:
     try:
         import google.generativeai as genai
         genai.configure(api_key=settings.gemini_api_key)
-        gemini_model = genai.GenerativeModel('gemini-pro')
+        gemini_model = genai.GenerativeModel(settings.gemini_model)
     except Exception as e:
         print(f"Failed to init Gemini: {e}")
 
